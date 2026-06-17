@@ -1,0 +1,6 @@
+{
+  "name": "ContractSafe",
+  "description": "Intelligent contract analysis and compliance audit powered by AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
