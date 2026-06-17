@@ -195,7 +195,7 @@ const AnalysisSchema = {
     // --- New Full Length Improved Version ---
     improved_contract_text: {
       type: Type.STRING,
-      description: "A complete, fully optimized and restructured draft of the entire contract text, curing and editing all problematic items, adding missing safe harbor clauses, maintaining original intent and professional legal language."
+      description: "A complete, fully optimized and restructured draft of the entire contract text, curing and editing all problematic items, adding missing safe harbor clauses, maintaining origi[...]
     }
   },
   required: [
@@ -392,7 +392,7 @@ function checkAndIncrementUsage(email: string): { allowed: boolean; user: UserPr
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
 
   app.use(express.json({ limit: "15mb" }));
 
@@ -646,13 +646,13 @@ async function startServer() {
         model: "gemini-3.5-flash",
         contents: contents,
         config: {
-          systemInstruction: "You are a senior LegalTech contracts AI expert. Analyze the supplied contract. Respond in the same language as the provided contract (for example, if the contract is written in Portuguese, provide all summaries, titles, risks, suggestions, reasons, messages, and clauses in Portuguese). Be highly rigorous in your risk identification. Follow these specific rules when writing responses:\n" +
-            "1. Be extremely useful & actionable. For every problematic clause, formulate explanations following this pattern: 'The risk is X because Y. The potential financial impact is Z. The best recommended action is W.'\n" +
-            "2. Make realistic financial impact estimates. If a contract clause imposes heavy unilateral fines, estimate the percentage of overall contract value or actual potential cost as a logical monetary projection.\n" +
-            "3. Draft high-quality alternative clauses that are fair, bilateral, and professional (suitable for copying directly into a real addendum).\n" +
+          systemInstruction: "You are a senior LegalTech contracts AI expert. Analyze the supplied contract. Respond in the same language as the provided contract (for example, if the contract is[...]
+            \"1. Be extremely useful & actionable. For every problematic clause, formulate explanations following this pattern: 'The risk is X because Y. The potential financial impact is Z. The b[...]
+            \"2. Make realistic financial impact estimates. If a contract clause imposes heavy unilateral fines, estimate the percentage of overall contract value or actual potential cost as a log[...]
+            \"3. Draft high-quality alternative clauses that are fair, bilateral, and professional (suitable for copying directly into a real addendum).\n" +
             "4. Provide realistic, polite negotiation messages to write to the counterparty, stating objective reasons to balance the terms.\n" +
-            "5. Carefully compute the sub-scores for health_breakdown based on the actual clauses: 'protection' (how well the interests of the user are protected), 'balance' (reciprocity of obligations), 'clarity' (readability/lack of ambiguous terminology), and 'financial_risk' (exposure to uncapped liabilities or unbalanced penalties).\n" +
-            "6. In 'improved_contract_text', reconstruct the entire contract text from beginning to end with perfect professional formatting. Replace all objectionable and abusive clauses with the suggested balanced, bilateral ones and insert missing safety clauses seamlessly while preserving the original parties, goals, and legal intent.",
+            "5. Carefully compute the sub-scores for health_breakdown based on the actual clauses: 'protection' (how well the interests of the user are protected), 'balance' (reciprocity of oblig[...]
+            \"6. In 'improved_contract_text', reconstruct the entire contract text from beginning to end with perfect professional formatting. Replace all objectionable and abusive clauses with th[...]
           responseMimeType: "application/json",
           responseSchema: AnalysisSchema as any,
         },
@@ -718,7 +718,7 @@ async function startServer() {
             `CONTRATO JURÍDICO:\n${contractText}\n\nDÚVIDA DO USUÁRIO:\n${question}`
           ],
           config: {
-            systemInstruction: "You are an elite LegalTech contracts AI assistant. Answer the user's specific inquiry regarding the provided contract text. Respond with premium legal expertise, objective criteria, precision, and in a friendly conversational style. If the user's contract text is in Portuguese, formulate your final answer in Portuguese.",
+            systemInstruction: "You are an elite LegalTech contracts AI assistant. Answer the user's specific inquiry regarding the provided contract text. Respond with premium legal expertise, o[...]
           }
         }));
         const responseText = response.text || "Nenhuma esclarecimento pôde ser formulado para esta pergunta.";
@@ -741,13 +741,13 @@ async function startServer() {
         const response = await withRetry(() => client.models.generateContent({
           model: "gemini-3.5-flash",
           contents: [
-            `CLÁUSULA AVULSA PARA AUDITORIA:\n"${clauseText}"`
+            `CLÁUSULA AVULSA PARA AUDITORIA:\n\"${clauseText}\"`
           ],
           config: {
-            systemInstruction: "You are an elite LegalTech auditor. Analyze this lone contract clause under balance, risk, and reciprocity rules. You MUST return a JSON structure with exactly these keys:\n" +
-              "\"nivel\": either \"High\" or \"Low\" representing risk level,\n" +
-              "\"risco\": detailed risk explanation of why the phrasing is unbalanced or hazardous under standard business contracts,\n" +
-              "\"sugestao\": fair, bidirectional alternative clause suggestion.",
+            systemInstruction: "You are an elite LegalTech auditor. Analyze this lone contract clause under balance, risk, and reciprocity rules. You MUST return a JSON structure with exactly the[...]
+              \"nivel\": either \"High\" or \"Low\" representing risk level,\n" +
+              \"\"risco\": detailed risk explanation of why the phrasing is unbalanced or hazardous under standard business contracts,\n" +
+              \"\"sugestao\": fair, bidirectional alternative clause suggestion.",
             responseMimeType: "application/json",
             responseSchema: {
               type: Type.OBJECT,
@@ -825,7 +825,7 @@ async function startServer() {
         model: "gemini-3.5-flash",
         contents: contents,
         config: {
-          systemInstruction: "You are a senior contracts expert legal counsel. Compare Contract A and Contract B thoroughly, populating all fields of the requested JSON schema. All explanations and recommended strategies must be presented in English.",
+          systemInstruction: "You are a senior contracts expert legal counsel. Compare Contract A and Contract B thoroughly, populating all fields of the requested JSON schema. All explanations a[...]
           responseMimeType: "application/json",
           responseSchema: ComparisonSchema as any,
         },
@@ -861,7 +861,7 @@ async function startServer() {
     });
   }
 
-  // Bound to port 3000 as mandated by system architecture
+  // Bound to port (configurable via PORT env)
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on port ${PORT} in ${process.env.NODE_ENV || "development"} mode`);
   });
